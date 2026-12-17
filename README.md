@@ -316,15 +316,6 @@ This package is ESM-only and browser-compatible. The implementation and trough d
 
 To run the browser smoke test locally, build the package, serve the repository root over HTTP (for example, `python3 -m http.server 8000`), and open `http://localhost:8000/tests/browser.html`. The test uses native ES modules and the browser implementations of VFile's platform helpers.
 
-## Related
-
-*   [unified][unified]
-*   [trough][trough]
-*   [mdast-util-compose](https://github.com/ipikuka/mdast-util-compose)
-*   [hast-util-compose](https://github.com/ipikuka/hast-util-compose)
-*   [remark-flexible-toc](https://github.com/ipikuka/remark-flexible-toc)
-*   [rehype-flexible-slug](https://github.com/ipikuka/rehype-flexible-slug)
-
 ### Support My Work ([become a sponsor](https://github.com/sponsors/ipikuka) 🚀)
 
 If you find **`unified-ast-transform`** or any of my projects is useful and helpful, please consider supporting my work. Your sponsorship means a lot to me and keeps these projects alive and updated! 💖
@@ -386,16 +377,17 @@ Thank you for supporting open source! 🙌
 
 I also build low-level utilities and plugins for the Unified ecosystem that can be used across Remark, Rehype, Recma, and other unist-based abstract syntax trees (ASTs).
 
-- [`unist-util-find-between`](https://www.npmjs.com/package/unist-util-find-between)
-  – Unist utility to find the nodes between two nodes.
+- [`unified-ast-transform`](https://www.npmjs.com/package/unified-ast-transform)
+  – Utility to transform syntax trees with Unified-compatible transformers, without a processor.
 - [`unified-log-tree`](https://www.npmjs.com/package/unified-log-tree)
   – Unified plugin to log abstract syntax trees (ASTs) for debugging without mutating.
+- [`unist-util-find-between`](https://www.npmjs.com/package/unist-util-find-between)
+  – Unist utility to find the nodes between two nodes.
 - [`mdast-util-compose`](https://www.npmjs.com/package/mdast-util-compose)
   – Mdast utility to compose multiple independent trees into a single mutable tree without mutating the original trees.
 - [`hast-util-compose`](https://www.npmjs.com/package/hast-util-compose)
   – Hast utility to compose multiple independent trees into a single mutable tree without mutating the original trees.
-- [`unified-ast-transform`](https://www.npmjs.com/package/unified-ast-transform)
-  – Utility to transform syntax trees with Unified-compatible transformers, without a processor.
+
 
 ## License
 
