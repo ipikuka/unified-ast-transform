@@ -304,11 +304,18 @@ Trough treats null and undefined outputs as omitted at runtime and uses truthy e
 
 ## Types
 
-This package is fully typed with TypeScript (using JSDoc). It exports the type `TransformResult` and uses Unified's existing transformer types, VFile and unist type definitions.
+This package is fully typed with TypeScript (using JSDoc). It exports its own `TransformResult` type and re-exports the following types from Unified for convenience:
+
+- `Plugin`
+- `Pluggable`
+- `PluggableList`
+- `Transformer`
+
+These are aliases of Unified's original types, preserving their generic parameters, constraints, and default values. Consumers can import them directly from `unified-ast-transform` without declaring Unified as a separate dependency.
 
 The initial tree determines the inferred AST type; `NoInfer<T>` prevents transformer arguments from widening it. All transformers must accept that type and preserve it. For example, an mdast-to-hast conversion is not a supported transformer in an mdast chain. Use a properly typed mdast or hast Root rather than an overly broad Node/union or an overly narrow literal. The guarantee is structural and compile-time, not a runtime AST-family check. TypeScript 5.4 or later is required for the built-in `NoInfer` utility.
 
-The package has one executable dependency, trough. Unified, VFile and @types/unist are install dependencies for public type resolution; **the implementation does not import or execute Unified or VFile at runtime**. A processor is never created.
+The package has one executable dependency, `trough`. Unified, `vfile`, and `@types/unist` are install dependencies for public type resolution; **the implementation does not import or execute Unified or VFile at runtime**. A processor is never created.
 
 ## Compatibility
 

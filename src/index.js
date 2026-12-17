@@ -1,7 +1,34 @@
 /**
  * @import {Node} from 'unist'
  * @import {VFile} from 'vfile'
- * @import {Transformer, TransformCallback} from 'unified'
+ * @import {
+ *   Pluggable as UnifiedPluggable,
+ *   PluggableList as UnifiedPluggableList,
+ *   Plugin as UnifiedPlugin,
+ *   Transformer as UnifiedTransformer,
+ *   TransformCallback
+ * } from 'unified'
+ */
+
+/**
+ * @typedef {UnifiedPluggable} Pluggable
+ */
+
+/**
+ * @typedef {UnifiedPluggableList} PluggableList
+ */
+
+/**
+ * @template {unknown[]} [PluginParameters=[]]
+ * @template {string | Node | undefined} [Input=Node]
+ * @template [Output=Input]
+ * @typedef {UnifiedPlugin<PluginParameters, Input, Output>} Plugin
+ */
+
+/**
+ * @template {Node} [Input=Node]
+ * @template {Node} [Output=Input]
+ * @typedef {UnifiedTransformer<Input, Output>} Transformer
  */
 
 /**
