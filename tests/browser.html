@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>unified-ast-transform browser smoke test</title>
+    <script type="importmap">
+      {
+        "imports": {
+          "unified-ast-transform": "../dist/index.js",
+          "trough": "../node_modules/trough/index.js",
+          "vfile": "../node_modules/vfile/index.js",
+          "vfile-message": "../node_modules/vfile-message/index.js",
+          "unist-util-stringify-position": "../node_modules/unist-util-stringify-position/index.js",
+          "#minpath": "../node_modules/vfile/lib/minpath.browser.js",
+          "#minproc": "../node_modules/vfile/lib/minproc.browser.js",
+          "#minurl": "../node_modules/vfile/lib/minurl.browser.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <pre id="result">Running browser smoke test...</pre>
+    <script type="module">
+      import { transform, transformSync } from "unified-ast-transform";
+      import { VFile } from "vfile";
+
+      const result = document.querySelector("#result");
+      const errors = [];
+      window.addEventListener("unhandledrejection", (event) => errors.push(event.reason));
+      window.addEventListener("error", (event) => errors.push(event.error));
+      const assert = (condition, message) => {
+        if (!condition) throw new Error(message);
+      };
+      const root = () => ({ type: "root", children: [] });
+      const delay = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+      try {
+        const input = root();
+        const file = new VFile("original");
+        const replacement = root();
+        const replacementFile = new VFile("replacement");
+        const asyncResult = await transform(input, file, [
+          async () => replacement,
+          (_tree, _file, next) =>
+            setTimeout(() => next(undefined, undefined, replacementFile), 0),
+          (tree, currentFile) => {
+            tree.children.push({ type: "text", value: "browser" });
+            currentFile.data.browser = true;
+          },
+        ]);
+        assert(asyncResult.tree === replacement, "async tree replacement");
+        assert(asyncResult.file === replacementFile, "async file replacement");
+        assert(replacementFile.data.browser, "VFile metadata");
+
+        const syncResult = transformSync(input, file, [
+          (_tree, _file, next) => next(undefined, replacement, replacementFile),
+        ]);
+        assert(syncResult.tree === replacement, "sync tree replacement");
+        assert(syncResult.file === replacementFile, "sync file replacement");
+
+        let lateCompletions = 0;
+        let downstream = 0;
+        const late = [
+          async () => {
+            await delay();
+            lateCompletions++;
+          },
+          async () => {
+            await delay();
+            lateCompletions++;
+            throw new Error("late rejection");
+          },
+          (_tree, _file, next) =>
+            setTimeout(() => {
+              lateCompletions++;
+              next(new Error("late callback error"));
+            }, 0),
+        ];
+        for (const transformer of late) {
+          let failure;
+          try {
+            transformSync(input, file, [
+              transformer,
+              () => {
+                downstream++;
+              },
+            ]);
+          } catch (error) {
+            failure = error;
+          }
+          assert(/could not complete synchronously/.test(String(failure)), "sync mode error");
+        }
+        await delay();
+        await delay();
+        assert(lateCompletions === late.length, "already-started work may finish");
+        assert(downstream === 0, "late downstream transformers must not execute");
+        assert(errors.length === 0, "no escaping terminal errors");
+        result.dataset.status = "passed";
+        result.textContent =
+          "PASS: native ESM, real VFile, async/sync replacements and late completion";
+      } catch (error) {
+        result.dataset.status = "failed";
+        result.textContent = String(error);
+        throw error;
+      }
+    </script>
+  </body>
+</html>
