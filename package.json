@@ -1,6 +1,6 @@
 {
   "name": "unified-ast-transform",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "Transform syntax trees with Unified-compatible transformers, without a processor",
   "type": "module",
   "main": "./dist/index.js",
